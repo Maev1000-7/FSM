@@ -1,0 +1,11 @@
+states_number 3
+actions_number 2
+start_state 0
+final_state 2
+p 7
+0 0 0
+0 1 1
+1 0 1
+1 1 2
+2 0 2
+2 1 1

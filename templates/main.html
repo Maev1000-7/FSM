@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Автоматрон</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .navigation {
+            width: 25%;
+            background-color: #f0f0f0;
+            padding: 20px;
+            box-sizing: border-box;
+            border-right: 1px solid #ccc;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+           /*  align-items: flex-start;  */
+        }
+        
+        .content {
+            width: 75%;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        
+        .nav-button {
+            width: 100%;
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: #84b3e8;
+            color: rgb(0, 0, 0); /* цвет текста */
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: left;
+            max-width: 100%; /* Не выходит за границы navigation */
+            word-wrap: break-word; /* Перенос длинных слов */
+            white-space: normal; /* Текст переносится на новую строку */
+            box-sizing: border-box; /* Padding учитывается в ширине */
+        }
+        
+        .nav-button:hover {
+            background-color: #45a049;
+        }
+        
+        h1 {
+            margin-top: 15;
+        }
+
+        .err{
+            color:red
+        }
+
+        .good{
+            color: green;
+        }
+
+        .download-btn{
+            margin-top:15px ;
+        }
+        
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .mismatch-item {
+            margin-bottom: 30px;
+            border: 1px solid #eee;
+            padding: 15px;
+        }
+        .filename {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .sequence {
+            font-family: monospace;
+            white-space: pre-wrap;
+            background-color: #f9f9f9;
+            padding: 8px;
+            margin-bottom: 5px;
+            
+        }
+        .highlight {
+            color: red;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        .first{
+            margin-top: 0;
+        }
+
+
+    </style>
+</head>
+<body>
+    <div class="navigation">
+       
+        <form action="/load_fsm_bunch">
+        <button class="nav-button"> Функции для конечных автоматов </button>
+        </form>
+        
+        <form action="/load_fsm_exams">
+        <button class="nav-button">Эксперементы с конечными автоматами</button>
+        </form>
+        
+        <form action="/load_semi">
+        <button class="nav-button">Функции для конечных полуавтоматов</button>
+        </form>
+
+        <form action="/load_efsm">
+        <button class="nav-button">Функции для расширенных конечных автоматов</button>
+        </form>
+               
+       
+
+
+    </div>
+
+  
+
+    <div class="content">
+       
+        {% if main_v %}
+        <h1>Добро пожаловать на сайт!</h1>
+        <p>Используйте меню слева для выбора вида автомата, функции станут доступны после выбора</p>
+        
+        {% endif %}
+
+        {% if load_v %}
+
+        <h1 class="first" >Проверка корректности файла формата .fsm</h1>
+
+        <p>Загрузите файл c конечным автоматом, чтобы проверить есть ли в файле ошибки </p>
+
+        <form action="/upload" method="post" enctype="multipart/form-data">
+        
+        <input type="file" id="FA_text" name="fileFSM" accept="text/txt" required>
+        <input type="submit" value="Загрузить">
+        </form>
+
+        <p class ="err" >  {{ error_message }} </p>   
+        <p class ="good"> {{ out_message }} </p1>  
+
+        {% endif %}
+
+        {% if simulate_v %}
+        <h1>Симуляция автомата</h1>
+        <p>Загрузите файл формата .fsm, введите входную последовательность чтобы получить последовательность выходных реакций </p>
+        
+        <form action="/simulate" method="post" enctype="multipart/form-data">
+        
+        <input type="file" id="FA_text" name="fileFSM" accept="text/txt" required>
+        <label for="FA_text"> Введите входную последовательность: </label>
+        <input type="text" id="FA_IS" name="IS" >
+        <input type="submit" value="Загрузить" required>
+        </form>
+        
+
+            {% if sim_fin_v %}
+            
+            <p> Входное воздействие : </p> {{ input_seq }}
+            <p> Реакция на выходе : </p> {{ simulated_reaction }}
+
+                {% if err_message %}
+                <p class = err> Ошибка : </p> {{ err_message }}
+                {% endif %}
+
+                {% if out_message%}
+                <p class = good> Сообщение : </p>{{ out_message }}
+                {% endif %}
+            {% endif %}
+        {% endif %}
+
+
+        {% if comp_v %}
+            <h1> Доопределение автомата </h1>
+            <p> Загрузие файл с частичным автоматом, формата .fsm, чтобы доопределить его. После доопределения можно будет скачать файл с автоматом </p>
+
+            <form action="/FSM_comp" method="post" enctype="multipart/form-data">
+            
+            <input type="file" id="FA_text" name="fileFSM" accept="text/txt" required>
+            <input type="submit" value="Доопределить">
+            </form>
+
+                
+            {% if file_saved %}
+                <p1>Автомат успешно доопределен! </p1>
+
+                <a href="{{ url_for('download_file', filename=filename) }}">
+                    <button class="download-btn">  Скачать файл</button>
+                </a>
+
+            {% endif %}
+                
+        {% endif %}
+
+        {% if semi_v%}
+        <h1> Проверка корректности формата файла .fa </h1>
+        <p> Загрузите файл формата .fa, чтобы проверить есть ли в нем ошибки</p>
+        
+        <form action="/upload" method="post" enctype="multipart/form-data">
+        
+        <input type="file" id="FA_text" name="fileFSM" accept="text/txt" required>
+        <input type="submit" value="Загрузить">
+        </form>
+
+        <h1> Доопределение полуавтомата </h1>
+            <p> Загрузие файл с частичным полуавтоматом, формата .fa, чтобы доопределить его. После доопределения можно будет скачать файл с полуавтоматом </p>
+
+            <form action="/FSM_comp" method="post" enctype="multipart/form-data">
+            
+            <input type="file" id="FA_text" name="fileFSM" accept="text/txt" required>
+            <input type="submit" value="Доопределить">
+            </form>
+
+        <h1> Симуляция полуавтомата </h1>
+        <p>Загрузите файл с полуавтоматом, формата .fa, чтобы проверить принимает ли он последовательность </p>
+            
+        <form action="/FSM_semi" method="post" enctype="multipart/form-data">
+       
+        <input type="file" id="FA_text" name="fileFSM" accept="text/txt" required>
+        <label for="FA_text"> Введите последовательность: </label>
+        <input type="text" id="FA_IS" name="IS" >
+        <input type="submit" value="Загрузить" required>
+        </form>
+
+            {% if semi_fin_v%}
+            <p> Входное воздействие : </p> {{ input_seq }}
+
+            <p> Реакция на выходе : </p> {{ semi_check }}
+            {% endif %}
+        
+        {% endif %}
+
+
+        {% if efsm_v %}
+        <h1> Проверка корректности файла формата .efsm</h1>
+        <p> Загрузите файл c расширенным автоматом, чтобы проверить нет ли в файле ошибок</p>
+
+        <form action="/upload" method="post" enctype="multipart/form-data">
+        
+        <input type="file" id="FA_text" name="fileFSM" accept="text/txt" required>
+        <input type="submit" value="Загрузить">
+        </form>
+
+        <h1>Симуляция расширенного автомата</h1>
+        <p>Загрузите файл с расширенным конечным автоматом, формата .efsm, введите входную последовательность чтобы получить: список посещенных состояний, последовательность значений контекстных переменных, реакции</p>
+
+        <form action="/efsm" method="post" enctype="multipart/form-data">
+        
+        <input type="file" id="FA_text" name="fileFSM" accept="text/txt" required>
+        <label for="FA_text"> Введите последовательность: </label>
+        <input type="text" id="FA_IS" name="IS" >
+        <input type="submit" value="Загрузить" required>
+        </form>
+
+            <h1> Построение l эквивалента </h1>
+            <p> Загрузите файл, формата .efsm и введите значение - l чтобы построить эквивалент. После построения эквивалента, его можно будет скачать. </p>
+
+                    <form action="/FSM_semi" method="post" enctype="multipart/form-data">
+       
+                    <input type="file" id="FA_text" name="fileFSM" accept="text/txt" required>
+                    <label for="FA_text"> Введите значение l: </label>
+                    <input type="text" id="FA_IS" name="IS" >
+                    <input type="submit" value="Построить" required>
+                    </form>
+
+
+            <h1>Построение предикатной абстракции</h1>  
+            
+            <p>Загрузите файл формата .efsm чтобы построить предикатную абстракцию, после построения ее можно будет скачать</p>
+            <form action="/FSM_semi" method="post" enctype="multipart/form-data">
+       
+                    <input type="file" id="FA_text" name="fileFSM" accept="text/txt" required>
+
+                    <input type="submit" value="Построить" required>
+
+
+            {% if efsm_fin_v %}
+                <p> Входное воздействие : </p> {{ input_seq }}
+
+                    <div class="list-container">
+                        <h2>Посещенные состояния</h2>
+                        
+                            {% for state in reaction[0] %}
+                                <li>{{ state }}</li>
+                            {% endfor %}
+                        
+                    </div>
+                    
+                    <div class="list-container">
+                        <h2>Последовательность значений контекстных переменных</h2>
+                        
+                            {% for sequence in reaction[1] %}
+                                <li>{{ sequence }}</li>
+                            {% endfor %}
+                        
+                    </div>
+                    
+                    <div class="list-container">
+                        <h2>Реакции</h2>
+                        
+                            {% for reactions in reaction[2] %}
+                                <li>{{ reactions }}</li>
+                            {% endfor %}
+                        
+                    </div>
+
+                <p> Сообщение о сборке : </p> {{ alert }}
+            {% endif %}
+
+        {% endif %}
+
+        {% if trip_v %}
+            <h1> Симуляция автомата с выводом трасс </h1>
+
+            <p> Загрузите файл с автоматом, формата .fsm, и файл с входными последовательностями. После 
+                симуляции автомата можно просмотреть вывод трасс [Состоние] [Входное воздействие] [Следующее состоние]
+                для каждой из последовательностей</p>
+
+            <form method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                <label for="file_fa"> Автомат >>></label>
+                <input type="file" name="file_fa" >
+
+                <label for="file_seq"> Последовательности >>></label>
+                <input type="file" name="file_seq">
+                
+                <button type="submit">Загрузить</button>
+                </div>
+            </form>
+            
+                {% if trip_fin_v %}
+                <div class="sequences">
+                    <h2>Найденные последовательности:</h2>
+                
+                    {% for seq in sequences %}
+                    <div class="sequence">
+                        Последовательность {{ loop.index }}: {{ seq | join(' ') }}
+                    </div>
+                    {% endfor %}
+                
+                </div>
+                
+                <div class="triples">
+                    <h2>Найденные трассы:</h2>
+                                    
+                    {% for triple in triples %}
+                        <div class="triple">
+                            Трассы {{ loop.index }} последовательности: 
+                            {% for i in range(0, triple|length, 3) %}
+                                { 
+                                {% for num in triple[i:i+3] %}
+                                    [{{ num }}]
+                                {% endfor %}
+                                }
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                
+                </div>
+                {% endif %}
+
+        {% endif %}
+
+
+        {% if exam_v %}
+            
+                <h1> Оценка полноты теста</h1>
+                <p>Загрузите несколько файлов формата .fsm а также загрузите текстовый файл с тестом. 
+                    Тест должен быть записан как последовательность "Двоек" 0/1 1/1 ... 1/1 где первый символ это входное воздействие а 
+                    второй символ это выходная реакция. После проведения теста программа выведет список автоматов
+                    прошедших / непрошедших тест. </p>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="reference">Файл с тестом :</label>
+                            <input type="file" name="test_file" id="test_file" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="test_files">Тестируемые автоматы :</label>
+                            <input type="file" name="fsm_files" id="fsm_files" multiple required>
+                        </div>
+                     <button type="submit">Провести тест</button>
+
+                {%if exam_fin_v %}
+                        
+                <div class="container">
+                <h1>Результаты сравнения</h1>
+                
+                <h2>Прошедшие тест: </h2>
+                {% if matched %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Имя файла</th>
+                                
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in matched %}
+                            <tr>
+                                <td>{{ item.filename }}</td>
+                               
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p>Нет автоматов которые прошли тест</p>
+                {% endif %}
+                
+                <h2>Непрошедшие тест</h2>
+                {% if mismatched %}
+                    {% for item in mismatched %}
+                    <div class="mismatch-item">
+                        <div class="filename">{{ item.filename }}</div>
+                        <div>Эталонная последовательность реакций:</div>
+                        <div class="sequence">{{ item.reference_sequence }}</div>
+                        <div>Последовательность реакций автомата:</div>
+                        <div class="sequence">{{ item.fsm_sequence|safe }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p>Все автоматы прошли тест</p>
+                {% endif %}
+                
+                <a href="{{ url_for('index') }}">Назад к загрузке файлов</a>
+            </div>
+
+
+                        {% endif %}
+
+        {% endif %}
+            
+    </div>
+</body>
+</html>
